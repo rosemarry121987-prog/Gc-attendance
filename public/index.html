@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GC Attendance | Command Center</title>
+
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --blue:#168aff;
+ --cyan:#39e5ff;
+ --bg:#030712;
+ --panel:#0a1427;
+ --muted:#91a9c8;
+}
+body{
+ font-family:Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 15% 0%,#073b78 0%,transparent 35%),
+ radial-gradient(ellipse at 90% 35%,#101c49 0%,transparent 35%),
+ #030712;
+ color:#edf6ff;
+ min-height:100vh;
+ padding:18px;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;transition:.25s}
+button:hover{filter:brightness(1.25);transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+.container{max-width:1200px;margin:15px auto}
+
+.hero{
+ padding:42px 30px;
+ border:1px solid #168aff88;
+ border-radius:25px;
+ background:linear-gradient(120deg,#071329,#0b3c7c,#071a36);
+ box-shadow:0 0 35px #087cff30,inset 0 0 30px #168aff12;
+ margin-bottom:25px;
+ position:relative;
+ overflow:hidden;
+}
+.hero:before{
+ content:"";
+ position:absolute;
+ width:250px;height:250px;
+ right:-80px;top:-100px;
+ border:1px solid #48caff55;
+ border-radius:50%;
+ box-shadow:0 0 0 25px #168aff0c,0 0 0 55px #168aff08;
+}
+.hero:after{
+ content:"GC NETWORK  /  ELITE COMMAND CENTER";
+ display:block;margin-top:18px;
+ color:#6edcff;font-size:10px;letter-spacing:4px;
+}
+.hero h1{font-size:clamp(27px,5vw,43px);letter-spacing:3px;text-shadow:0 0 20px #168aff88}
+.hero p{color:#a9cfff;margin-top:12px}
+.live{
+ position:absolute;right:25px;top:25px;
+ border:1px solid #39e5ff;border-radius:30px;
+ padding:9px 14px;font-size:10px;
+ color:#8cf4ff;letter-spacing:2px;
+ background:#071a35aa;
+ box-shadow:0 0 18px #39e5ff22;
+}
+.section-title{
+ font-size:16px;margin:28px 0 15px;
+ letter-spacing:2px;color:#b9ddff;
+}
+.section-title:before{
+ content:"";display:inline-block;width:4px;height:18px;
+ background:var(--cyan);margin-right:11px;
+ vertical-align:-4px;border-radius:5px;
+ box-shadow:0 0 13px var(--cyan);
+}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat,.panel{
+ background:linear-gradient(145deg,#101f38dd,#071326ee);
+ border:1px solid #234c78;
+ border-radius:18px;padding:21px;
+ box-shadow:0 12px 30px #0005,inset 0 1px #ffffff0b;
+ backdrop-filter:blur(12px);
+ transition:border-color .25s,box-shadow .25s,transform .25s;
+}
+.stat:hover,.panel:hover{
+ border-color:#168aff;
+ box-shadow:0 0 25px #168aff25,0 12px 30px #0006;
+ transform:translateY(-2px);
+}
+.stat small{color:#8eafd5;font-size:10px;letter-spacing:1.5px;font-weight:bold}
+.stat strong{
+ display:block;font-size:34px;margin-top:13px;
+ color:#fff;text-shadow:0 0 18px #168aff66;
+}
+.stat .symbol{font-size:21px;color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.panel{min-width:0;margin-bottom:17px}
+.panel h2{font-size:16px;margin-bottom:17px;letter-spacing:.7px;color:#d8ecff}
+input,select,textarea{
+ width:100%;padding:14px;margin:7px 0;
+ background:#050e20;border:1px solid #24466f;
+ border-radius:11px;color:white;outline:none;
+ transition:.2s;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--cyan);box-shadow:0 0 0 3px #39e5ff18,0 0 15px #168aff22;
+}
+textarea{resize:vertical;min-height:85px}
+.btn{
+ width:100%;padding:14px;margin-top:9px;
+ border:1px solid #48b7ff;border-radius:11px;
+ background:linear-gradient(110deg,#168aff,#0750bd);
+ color:white;font-weight:bold;letter-spacing:1px;
+ box-shadow:0 5px 18px #087cff25;
+}
+.signal{background:linear-gradient(110deg,#168aff,#0750c5)}
+.busy{background:linear-gradient(110deg,#e49a32,#a95b13);border-color:#f5bd62}
+.laag{background:linear-gradient(110deg,#0ebda9,#08786f);border-color:#43e1cb}
+.danger{background:linear-gradient(110deg,#d84b68,#8e203e);border-color:#ff718c}
+.muted-btn{background:#263e5c;border-color:#45698f}
+.member,.history-item,.announcement,.rank-item{
+ padding:15px;margin-top:11px;
+ border:1px solid #23466e;
+ border-left:3px solid var(--blue);
+ border-radius:12px;
+ background:linear-gradient(110deg,#102744,#09182c);
+ overflow-wrap:anywhere;
+ transition:.2s;
+}
+.member:hover,.rank-item:hover,.history-item:hover,.announcement:hover{
+ border-color:#168aff;
+ box-shadow:0 0 17px #168aff20;
+ transform:translateX(3px);
+}
+.member b{font-size:14px}
+.small{font-size:12px;color:var(--muted);margin-top:6px}
+.pill{
+ display:inline-block;margin-top:8px;padding:5px 10px;
+ border-radius:20px;background:#123e70;
+ color:#a8d9ff;font-size:10px;font-weight:bold;
+}
+.pill.busy{background:#533611;color:#ffd58a}
+.pill.laag{background:#10483f;color:#8bffdf}
+.rank-item{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rank-number{font-size:19px;color:var(--cyan);font-weight:bold;min-width:32px}
+.rank-name{flex:1;font-weight:bold}
+.rank-score{color:#a9d8ff;font-size:12px}
+.history-item{border-left-color:#7c9ec8}
+.announcement{border-left-color:#23d5c0}
+.action-row{display:flex;gap:7px;margin-top:10px}
+.action-row button{
+ flex:1;padding:10px 5px;border:0;
+ border-radius:9px;color:white;font-size:11px;font-weight:bold;
+}
+.action-row .edit{background:#126be0}
+.action-row .delete{background:#a82e49}
+.empty{color:#8ca8ca;font-size:13px;padding:12px 0}
+.admin-box{
+ border:1px solid #168aff;
+ background:linear-gradient(145deg,#0c2343,#071326);
+ box-shadow:0 0 25px #168aff18;
+}
+.admin-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#loginMessage{font-size:12px;color:#ff9da9;margin-top:8px}
+#notice{
+ position:fixed;bottom:18px;left:50%;
+ transform:translateX(-50%);
+ background:#102e55;border:1px solid #42baff;
+ padding:13px 20px;border-radius:12px;
+ z-index:10;display:none;max-width:90%;text-align:center;
+ box-shadow:0 0 25px #168aff44;
+}
+.footer{text-align:center;color:#6685aa;font-size:11px;padding:25px}
+.member-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{
+ width:46px;height:46px;flex-shrink:0;
+ border-radius:14px;display:grid;place-items:center;
+ background:linear-gradient(135deg,#168bff,#654dff);
+ color:white;font-weight:900;font-size:15px;
+ box-shadow:0 0 20px #168bff55;
+ border:1px solid #8bc8ff;
+}
+.player-rank{
+ display:inline-block;margin-left:8px;padding:5px 9px;
+ border-radius:8px;font-size:10px;font-weight:900;
+ background:#142b49;color:#fff;border:1px solid #258bff;
+}
+@media(max-width:750px){
+ body{padding:11px}
+ .stats{grid-template-columns:1fr 1fr}
+ .grid{grid-template-columns:1fr}
+ .hero{padding:34px 19px}
+ .hero h1{font-size:25px}
+ .live{right:13px;top:13px;font-size:8px;padding:7px}
+ .stat{padding:15px}
+ .stat strong{font-size:26px}
+ .panel{padding:16px}
+ .rank-item{flex-wrap:wrap}
+ .rank-score{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero{animation:heroGlow 5s ease-in-out infinite alternate}
+ @keyframes heroGlow{
+  from{box-shadow:0 0 20px #087cff20}
+  to{box-shadow:0 0 38px #087cff45}
+ }
+}
+
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="hero">
+ <div class="live">● LIVE SYSTEM</div>
+ <h1>💙 GC ATTENDANCE</h1>
+ <p>Your friends. Your activity. Your community.</p>
+</header>
+
+<h2 class="section-title">LIVE OVERVIEW</h2>
+<div class="stats">
+ <div class="stat"><small>👥 TOTAL MEMBERS</small><strong id="totalMembers">0</strong></div>
+ <div class="stat"><small>📶 WAY SIGNAL</small><strong id="waySignal">0</strong></div>
+ <div class="stat"><small>⏳ BUSY</small><strong id="busyCount">0</strong></div>
+ <div class="stat"><small>🌴 NAG LAAG</small><strong id="laagCount">0</strong></div>
+</div>
+
+<div class="grid" style="margin-top:18px">
+ <section class="panel">
+  <h2>⚡ QUICK CHECK-IN</h2>
+  <input id="name" maxlength="30" placeholder="Enter your GC name">
+  <button class="btn signal" onclick="checkIn('WAY SIGNAL')">📶 WAY SIGNAL</button>
+  <button class="btn busy" onclick="checkIn('BUSY')">⏳ BUSY</button>
+  <button class="btn laag" onclick="checkIn('NAG LAAG')">🌴 NAG LAAG</button>
+ </section>
+
+ <section class="panel">
+  <h2>🏆 ATTENDANCE LEADERBOARD</h2>
+  <div id="leaderboard"><div class="empty">Loading leaderboard...</div></div>
+ </section>
+</div>
+
+<div class="grid">
+ <section class="panel">
+  <h2>👥 GC MEMBERS</h2>
+  <div id="members"><div class="empty">Loading members...</div></div>
+ </section>
+ <section class="panel">
+  <h2>👤 MEMBER PROFILES</h2>
+  <div id="profiles"><div class="empty">Loading profiles...</div></div>
+ </section>
+</div>
+
+<div class="grid">
+ <section class="panel">
+  <h2>📜 ATTENDANCE HISTORY</h2>
+  <div id="history"><div class="empty">Loading history...</div></div>
+ </section>
+ <section class="panel">
+  <h2>📢 ANNOUNCEMENTS</h2>
+  <div id="announcements"><div class="empty">No announcements yet.</div></div>
+ </section>
+</div>
+
+<section class="panel">
+ <h2>🔐 ADMIN ACCESS</h2>
+ <button class="btn muted-btn" id="showLogin" onclick="showAdminLogin()">OPEN ADMIN LOGIN</button>
+
+ <div id="adminLogin" style="display:none">
+  <input id="adminUsername" placeholder="Admin username" autocomplete="username">
+  <input id="adminPassword" type="password" placeholder="Admin password" autocomplete="current-password">
+  <button class="btn" onclick="adminLogin()">LOGIN TO COMMAND CENTER</button>
+  <p id="loginMessage"></p>
+ </div>
+</section>
+
+<section class="panel admin-box" id="adminPanel" style="display:none">
+ <h2>👑 ADMIN COMMAND CENTER</h2>
+ <p class="small">Welcome, DARYL-CAGAS!</p>
+
+ <h3 class="section-title">MEMBER MANAGEMENT</h3>
+ <input id="memberSearch" placeholder="Search member..." oninput="loadAdminMembers()">
+ <select id="statusFilter" onchange="loadAdminMembers()">
+  <option value="">All statuses</option>
+  <option>WAY SIGNAL</option>
+  <option>BUSY</option>
+  <option>NAG LAAG</option>
+ </select>
+ <div id="adminMembers"></div>
+
+ <h3 class="section-title">POST ANNOUNCEMENT</h3>
+ <textarea id="announcementText" maxlength="500" placeholder="Write an announcement..."></textarea>
+ <button class="btn" onclick="postAnnouncement()">📢 PUBLISH ANNOUNCEMENT</button>
+
+ <h3 class="section-title">ADMIN ACTIONS</h3>
+ <div class="admin-tools">
+  <button class="btn" onclick="exportAttendance()">⬇ EXPORT CSV</button>
+  <button class="btn danger" onclick="adminLogout()">LOG OUT</button>
+ </div>
+</section>
+
+<div class="footer">GC ATTENDANCE COMMAND CENTER • BLUE ESPORTS EDITION</div>
+</div>
+
+<div id="notice"></div>
+
+<script>
+function escapeHTML(value) {
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[char]);
+}
+
+function notify(message) {
+ const box = document.getElementById("notice");
+ box.textContent = message;
+ box.style.display = "block";
+ setTimeout(() => box.style.display = "none", 2800);
+}
+
+async function api(url, options = {}) {
+ const response = await fetch(url, {
+  credentials:"same-origin",
+  ...options,
+  headers:{
+   ...(options.headers || {}),
+   ...(options.body ? {"Content-Type":"application/json"} : {})
+  }
+ });
+ return response;
+}
+
+async function loadMembers() {
+ try {
+  const response = await api("/api/attendance");
+  if (!response.ok) throw new Error("Could not load members");
+  const members = await response.json();
+
+  document.getElementById("members").innerHTML = members.length
+   ? members.map(m => `
+    <div class="member">
+     <b>${escapeHTML(m.name)}</b>
+     <div><span class="pill ${m.status === "BUSY" ? "busy" : m.status === "NAG LAAG" ? "laag" : ""}">${escapeHTML(m.status)}</span></div>
+     <div class="small">${escapeHTML(m.time)}</div>
+    </div>`).join("")
+   : '<div class="empty">No check-ins yet.</div>';
+ } catch(e) {
+  document.getElementById("members").innerHTML = '<div class="empty">Unable to load members.</div>';
+ }
+}
+
+async function checkIn(status) {
+ const name = document.getElementById("name").value.trim();
+ if (!name) return notify("Enter your GC name first!");
+
+ try {
+  const response = await api("/api/attendance", {
+   method:"POST",
+   body:JSON.stringify({name,status})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Check-in failed");
+
+  document.getElementById("name").value = "";
+  notify("Attendance submitted successfully!");
+  refreshDashboard();
+ } catch(e) {
+  notify(e.message);
+ }
+}
+
+
+function animateCounter(id, target) {
+ const el = document.getElementById(id);
+ const start = Number(el.textContent) || 0;
+ const end = Number(target) || 0;
+ const duration = 700;
+ const startTime = performance.now();
+
+ function update(now) {
+  const progress = Math.min((now - startTime) / duration, 1);
+  const eased = 1 - Math.pow(1 - progress, 3);
+  el.textContent = Math.round(start + (end - start) * eased);
+  if (progress < 1) requestAnimationFrame(update);
+ }
+
+ requestAnimationFrame(update);
+}
+
+async function loadDashboard() {
+ try {
+  const response = await api("/api/dashboard");
+  const data = await response.json();
+  const s = data.stats;
+
+  animateCounter("totalMembers", s.totalMembers);
+  animateCounter("waySignal", s.waySignal);
+  animateCounter("busyCount", s.busy);
+  animateCounter("laagCount", s.nagLaag);
+
+  document.getElementById("leaderboard").innerHTML =
+   data.leaderboard.length
+    ? data.leaderboard.map((p,i) => `
+     <div class="rank-item">
+      <span class="rank-number">#${i+1}</span>
+      <span class="rank-name">${escapeHTML(p.name)}</span>
+      <span class="rank-score">${p.checkins} check-ins</span>
+      <span class="player-rank">${p.checkins >= 15 ? "🔴 EXTREME BATAK" : p.checkins >= 5 ? "🔵 BATAK" : "🟢 NOOB"}</span>
+     </div>`).join("")
+    : '<div class="empty">No ranking yet. Check in to get started!</div>';
+ } catch(e) {
+  console.error(e);
+ }
+}
+
+async function loadHistory() {
+ try {
+  const response = await api("/api/history");
+  const items = await response.json();
+  document.getElementById("history").innerHTML = items.length
+   ? items.slice(0,30).map(item => `
+    <div class="history-item">
+     <b>${escapeHTML(item.name)}</b>
+     <div class="small">${escapeHTML(item.action)} • ${escapeHTML(item.status)}</div>
+     <div class="small">${escapeHTML(new Date(item.time).toLocaleString())}</div>
+    </div>`).join("")
+   : '<div class="empty">No history available yet.</div>';
+ } catch(e) {
+  console.error(e);
+ }
+}
+
+async function loadProfiles() {
+ try {
+  const response = await api("/api/profiles");
+  const items = await response.json();
+  document.getElementById("profiles").innerHTML = items.length
+   ? items.map(p => {
+     const initials = p.name.split(/\\s+/).map(word => word[0]).slice(0,2).join("").toUpperCase();
+     return `
+      <div class="member">
+       <div class="member-heading">
+        <div class="avatar">${escapeHTML(initials)}</div>
+        <div>
+         <b>${escapeHTML(p.name)}</b>
+         <div class="small">${escapeHTML(p.status)}</div>
+        </div>
+       </div>
+       <div class="small">${escapeHTML(p.bio || "No profile bio yet.")}</div>
+       <div class="small">Total check-ins: ${p.checkins}</div>
+      </div>`;
+    }).join("")
+   : '<div class="empty">Member profiles will appear here.</div>';
+ } catch(e) {
+  console.error(e);
+ }
+}
+
+async function loadAnnouncements() {
+ try {
+  const response = await api("/api/announcements");
+  const items = await response.json();
+  document.getElementById("announcements").innerHTML = items.length
+   ? items.map(a => `
+    <div class="announcement">
+     <b>📢 GC ANNOUNCEMENT</b>
+     <p style="margin-top:8px;line-height:1.5">${escapeHTML(a.message)}</p>
+     <div class="small">${escapeHTML(new Date(a.time).toLocaleString())}</div>
+     ${adminOpen ? `<button class="btn danger" onclick="deleteAnnouncement('${escapeHTML(a.id)}')">DELETE</button>` : ""}
+    </div>`).join("")
+   : '<div class="empty">No announcements yet.</div>';
+ } catch(e) {
+  console.error(e);
+ }
+}
+
+let adminOpen = false;
+
+function showAdminLogin() {
+ document.getElementById("adminLogin").style.display = "block";
+}
+
+async function adminLogin() {
+ const username = document.getElementById("adminUsername").value.trim();
+ const password = document.getElementById("adminPassword").value;
+ const message = document.getElementById("loginMessage");
+ message.textContent = "Checking login...";
+
+ try {
+  const response = await api("/api/admin/login", {
+   method:"POST",
+   body:JSON.stringify({username,password})
+  });
+  const result = await response.json();
+
+  if (!response.ok) throw new Error(result.error || "Login failed");
+
+  adminOpen = true;
+  document.getElementById("adminLogin").style.display = "none";
+  document.getElementById("showLogin").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+  document.getElementById("adminPassword").value = "";
+
+  notify("Welcome to the command center!");
+  loadAdminMembers();
+  loadAnnouncements();
+ } catch(e) {
+  message.textContent = e.message;
+ }
+}
+
+async function checkAdminSession() {
+ try {
+  const response = await api("/api/admin/session");
+  const result = await response.json();
+  if (result.loggedIn) {
+   adminOpen = true;
+   document.getElementById("showLogin").style.display = "none";
+   document.getElementById("adminPanel").style.display = "block";
+   loadAdminMembers();
+  }
+ } catch(e) {
+  console.error(e);
+ }
+}
+
+async function loadAdminMembers() {
+ if (!adminOpen) return;
+
+ try {
+  const response = await api("/api/admin/attendance");
+  if (!response.ok) return;
+  const members = await response.json();
+
+  const search = (document.getElementById("memberSearch").value || "").toLowerCase();
+  const filter = document.getElementById("statusFilter").value;
+
+  const filtered = members.filter(m =>
+   m.name.toLowerCase().includes(search) &&
+   (!filter || m.status === filter)
+  );
+
+  document.getElementById("adminMembers").innerHTML = filtered.length
+   ? filtered.map(m => `
+    <div class="member">
+     <b>${escapeHTML(m.name)}</b>
+     <div class="small">${escapeHTML(m.status)} • ${escapeHTML(m.time)}</div>
+     <div class="action-row">
+      <button class="edit" onclick="editAttendance('${escapeHTML(m.name)}')">EDIT STATUS</button>
+      <button class="edit" onclick="editProfile('${escapeHTML(m.name)}')">EDIT PROFILE</button>
+      <button class="delete" onclick="deleteAttendance('${escapeHTML(m.name)}')">DELETE</button>
+     </div>
+    </div>`).join("")
+   : '<div class="empty">No matching members found.</div>';
+ } catch(e) {
+  notify("Could not load admin members.");
+ }
+}
+
+async function editAttendance(name) {
+ const status = prompt("Enter: WAY SIGNAL, BUSY, or NAG LAAG");
+ if (status === null) return;
+
+ try {
+  const response = await api("/api/admin/attendance/" + encodeURIComponent(name), {
+   method:"PUT",
+   body:JSON.stringify({status:status.trim().toUpperCase()})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Update failed");
+
+  notify("Member status updated!");
+  refreshDashboard();
+  loadAdminMembers();
+ } catch(e) {
+  notify(e.message);
+ }
+}
+
+async function deleteAttendance(name) {
+ if (!confirm("Delete attendance for " + name + "?")) return;
+
+ try {
+  const response = await api("/api/admin/attendance/" + encodeURIComponent(name), {
+   method:"DELETE"
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Delete failed");
+
+  notify("Member deleted!");
+  refreshDashboard();
+  loadAdminMembers();
+ } catch(e) {
+  notify(e.message);
+ }
+}
+
+async function editProfile(name) {
+ const current = prompt("Enter a short member bio (maximum 160 characters):");
+ if (current === null) return;
+
+ try {
+  const response = await api("/api/admin/profiles/" + encodeURIComponent(name), {
+   method:"PUT",
+   body:JSON.stringify({bio:current})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Profile update failed");
+
+  notify("Profile updated!");
+  loadProfiles();
+ } catch(e) {
+  notify(e.message);
+ }
+}
+
+async function postAnnouncement() {
+ const message = document.getElementById("announcementText").value.trim();
+ if (!message) return notify("Write an announcement first!");
+
+ try {
+  const response = await api("/api/admin/announcements", {
+   method:"POST",
+   body:JSON.stringify({message})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Post failed");
+
+  document.getElementById("announcementText").value = "";
+  notify("Announcement published!");
+  loadAnnouncements();
+ } catch(e) {
+  notify(e.message);
+ }
+}
+
+async function deleteAnnouncement(id) {
+ if (!confirm("Delete this announcement?")) return;
+
+ try {
+  const response = await api("/api/admin/announcements/" + encodeURIComponent(id), {
+   method:"DELETE"
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Delete failed");
+
+  notify("Announcement deleted!");
+  loadAnnouncements();
+ } catch(e) {
+  notify(e.message);
+ }
+}
+
+async function exportAttendance() {
+ try {
+  const response = await api("/api/admin/export");
+  if (!response.ok) throw new Error("Export failed. Please log in again.");
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "gc-attendance.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+  notify("Attendance exported!");
+ } catch(e) {
+  notify(e.message);
+ }
+}
+
+async function adminLogout() {
+ try {
+  await api("/api/admin/logout", {method:"POST"});
+ } catch(e) {}
+
+ adminOpen = false;
+ document.getElementById("adminPanel").style.display = "none";
+ document.getElementById("showLogin").style.display = "block";
+ document.getElementById("adminLogin").style.display = "none";
+ notify("Logged out.");
+ loadAnnouncements();
+}
+
+function refreshDashboard() {
+ loadMembers();
+ loadDashboard();
+ loadHistory();
+ loadProfiles();
+ loadAnnouncements();
+}
+
+refreshDashboard();
+checkAdminSession();
+setInterval(refreshDashboard, 10000);
+</script>
+</body>
+</html>
